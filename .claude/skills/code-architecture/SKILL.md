@@ -1,6 +1,6 @@
 ---
 name: code-architecture
-description: How WIW code is structured and written - backend layers (routers, services, repositories, models, schemas), frontend layers, when to use classes, reusing and simplifying code, and keeping secrets only in environment variables. Use whenever you write, change or review backend or frontend code.
+description: How WIW code is structured and written - backend layers (routers, services, repositories, models, schemas), frontend layers, when to use classes, tests first, comments and docstrings, reusing and simplifying code, and keeping secrets only in environment variables. Use whenever you write, change or review backend or frontend code.
 ---
 
 # Структура й правила коду (ADR-17)
@@ -26,11 +26,12 @@ adapters/       зовнішні сервіси (ADR-16)
 core/           налаштування, сесія бази, підключення залежностей, базові помилки
 ```
 
-**Напрямок залежностей лише один:** `api → services → repositories / adapters → models`.
+**Напрямок залежностей лише один:** `api → services → repositories / adapters → models`. `schemas/` і `domain/` може використовувати будь-який шар; самі вони не залежать ні від кого. Фонові обробники (`workers/`) викликають ті самі сервіси, що й роутери; залежності для них збирає `core/` без FastAPI.
 
 - Роутер не містить SQL і бізнес-правил.
 - Сервіс не імпортує FastAPI і не пише SQL.
-- Репозиторій не знає про HTTP і про права доступу.
+- Репозиторій не знає про HTTP і не вирішує, хто що бачить: умови видимості він отримує параметрами від сервісу (див. скіл `permissions-and-privacy`).
+- **Межа транзакції й повтор при конфлікті DSQL — у сервісі**, через helper або unit of work з `core/`. Репозиторії працюють у транзакції, яку їм дали.
 - Залежності передаються в конструктор (`GiftService(repo, permissions, storage)`). Збирає їх FastAPI через `Depends` у `core/`.
 - Сервіси кидають доменні помилки (`NotFound`, `Forbidden`, `Conflict`). У HTTP-коди їх перетворює одне місце в `core/`.
 - Увесь IO асинхронний. mypy у суворому режимі; `Any` — лише з поясненням.
@@ -38,7 +39,7 @@ core/           налаштування, сесія бази, підключе�
 ## ООП: де доречно
 
 - **Класи** — для сервісів, репозиторіїв і адаптерів: у них є стан (залежності) й кілька пов'язаних методів.
-- **Інтерфейси** — через `typing.Protocol` або `abc.ABC`, щоб у тестах підставляти фейки.
+- **Інтерфейси** — через `typing.Protocol`, щоб у тестах підставляти фейки. `abc.ABC` не використовуємо, щоб не було двох стилів.
 - **Value objects** — `@dataclass(frozen=True)`: гроші, ціновий поріг, токен посилання.
 - **Композиція замість наслідування.** Наслідування — лише неглибоке й лише коли «є різновидом».
 - Маленька чиста функція без стану може лишатися функцією; клас заради класу не потрібен.
@@ -57,15 +58,47 @@ src/locales/    uk.json, en.json
 - Стан із сервера — через TanStack Query; локальний стан — `useState`. Глобальне сховище — лише коли без нього справді не обійтися.
 - React — функціональні компоненти й хуки; класи на фронтенді лише там, де вони природні (наприклад, тип помилки API).
 - TypeScript у суворому режимі, без `any`.
+- Адмінка (ADR-15) — окремий застосунок на react-admin з тими самими шарами; її `dataProvider` лежить у її `src/api/`.
 
-## Секрети — лише в змінних середовища
+## Коментарі й docstring
+
+- **Inline-коментарі** — лише там, де без них незрозуміло, **чому** код саме такий: обхід обмеження DSQL, причина безпеки, неочевидне бізнес-правило. Один короткий рядок. Не переказуй, що робить код; закоментований код не лишай.
+- **Docstring — у кожного класу, методу й функції**, коротко: опис одним рядком, далі кожен параметр (крім `self`/`cls`); також що повертає й які помилки кидає, якщо це не очевидно. Англійською, як і весь код.
+- Python — стиль Google:
+
+```python
+async def reserve(self, item_id: UUID, viewer: Viewer) -> Reservation:
+    """Reserve a gift for the viewer.
+
+    Args:
+        item_id: Gift to reserve.
+        viewer: Person making the reservation.
+
+    Returns:
+        The created reservation.
+
+    Raises:
+        Conflict: The gift is already reserved.
+    """
+```
+
+- TypeScript — TSDoc з `@param` і `@returns` для кожної експортованої функції, хука, класу й методу; у компонентів — коротке пояснення до кожного поля `Props`.
+- Тестові функції з описовою назвою (`test_owner_never_sees_reservations`) — без docstring.
+- Перевіряють лінтери (задача 0.7): ruff з правилами `D` і конвенцією Google, `eslint-plugin-jsdoc`.
+
+## Секрети (облікові дані) — лише в змінних середовища
 
 - Жодних паролів, ключів, токенів і рядків підключення в коді, тестах, фікстурах, логах і комітах.
 - Бекенд читає налаштування лише через pydantic-settings зі змінних середовища.
 - Кожна нова змінна — в `.env.example` з вигаданим значенням і коментарем. `.env` не комітимо.
 - **Фронтенд не має секретів узагалі.** Усе з `VITE_*` потрапляє в браузер і публічне.
-- В AWS секрети беруться з Secrets Manager або SSM Parameter Store і передаються в середовище Lambda, не в код.
+- В AWS у змінній середовища Lambda лежить лише **назва або ARN** секрету, а саме значення код читає під час роботи з Secrets Manager або SSM Parameter Store через адаптер, з кешуванням. Значення секрету не підставляємо в змінні середовища: його видно в консолі й у шаблоні CloudFormation.
+- До Aurora DSQL пароля немає: застосунок отримує IAM-токен (ADR-03).
 - Логи не містять токенів, паролів і персональних даних (email, адреса).
+
+## Спершу тести, потім код
+
+Кожна задача починається з плану крок за кроком (див. `builder`). На кожному кроці: тест, що падає з очікуваної причини → мінімальний код → спрощення → коміт.
 
 ## Тести за шарами
 
