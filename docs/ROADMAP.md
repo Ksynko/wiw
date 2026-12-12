@@ -53,7 +53,7 @@
   - [ ] Процес dev-входу й сторінка, що вітається на ім’я
   - [ ] Перемикач мови; вибір зберігається в профілі
 - [ ] **0.7 Якість коду і CI** — ~2 год
-  - [ ] Бекенд: ruff, mypy, pytest; ruff перевіряє docstring (правила `D`, конвенція Google)
+  - [ ] Бекенд: ruff, mypy, pytest; ruff перевіряє docstring (правила `D`, конвенція Google; вимкнено для `tests/` і D100, D104, D105, D107 — модулі, пакети, магічні методи)
   - [ ] Фронтенд: ESLint, Prettier, Vitest; `eslint-plugin-jsdoc` вимагає TSDoc з `@param`
   - [ ] pre-commit хуки
   - [ ] GitHub Actions: тести бекенду з Postgres, тести й збірка фронтенду, перевірка ключів uk/en

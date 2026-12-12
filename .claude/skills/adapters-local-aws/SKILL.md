@@ -14,12 +14,13 @@ description: How WIW talks to external services through adapters with local and 
 | `Mailer` | SMTP у Mailpit (вебскринька на `localhost:8025`) | SES |
 | `AuthVerifier` | dev-токени, підписані локальним ключем | JWT від Cognito |
 | `LLM` | заглушка з передбачуваною відповіддю | Bedrock |
+| `Secrets` | значення зі змінних середовища (`.env`) | Secrets Manager або SSM Parameter Store: у змінній лише назва або ARN, значення читається під час роботи з кешуванням |
 | база | Postgres | Aurora DSQL (IAM) |
 
 ## Правила
 
 - Код поза `adapters/` не імпортує `boto3`, `smtplib` чи SDK провайдерів напряму.
-- Налаштування — лише через pydantic-settings; секрети — зі змінних середовища, ніколи в коді. `.env` не комітимо, є `.env.example`.
+- Налаштування — лише через pydantic-settings. Секрети — лише через адаптер `Secrets`, ніколи в коді: локально він бере значення зі змінних середовища, в AWS — за назвою з Secrets Manager або SSM. `.env` не комітимо, є `.env.example`.
 - Для кожного інтерфейсу є контрактні тести, які проходить локальна реалізація; AWS-реалізація проходитиме ті самі тести на етапі 1.5.
 
 ## Dev-вхід
