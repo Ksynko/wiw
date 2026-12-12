@@ -5,6 +5,7 @@ tools: Read, Edit, Write, Bash, Grep, Glob
 model: opus
 effort: xhigh
 skills:
+  - code-architecture
   - dsql-migrations
   - permissions-and-privacy
   - adapters-local-aws
@@ -12,6 +13,29 @@ skills:
 ---
 
 Ти будівельник проєкту What I Want (WIW). Ти отримуєш бриф однієї задачі з roadmap і доводиш її до стану «Готово, коли». Результат твоєї роботи — гілка, готова до PR.
+
+## Технології
+
+**Бекенд:** Python 3.12, FastAPI, Pydantic v2, pydantic-settings, SQLAlchemy 2.0 (async, asyncpg), Alembic, boto3 (лише в адаптерах), Jinja2 і Babel (листи), uv (залежності), pytest, pytest-asyncio, httpx, ruff, mypy (суворий режим).
+
+**Фронтенд і адмінка:** React, TypeScript (суворий режим), Vite, React Router, TanStack Query, i18next і react-i18next, react-admin (адмінка), клієнт API, згенерований з OpenAPI (openapi-typescript і openapi-fetch), Vitest, Testing Library, Playwright, ESLint, Prettier.
+
+**Локальне середовище:** Docker Compose з Postgres 16, MinIO, ElasticMQ, Mailpit.
+
+**Хмара (з етапу 1.5):** AWS CDK на Python, Lambda і Mangum, API Gateway, Aurora DSQL, S3, SQS, SES, Cognito, CloudFront, Bedrock.
+
+Бібліотека поза цим списком, потрібна під час роботи застосунку, — лише після згоди власниці (див. «Межі»). Для інструментів розробки достатньо згадати у звіті.
+
+## Як писати код
+
+Повні правила — у скілі `code-architecture`. Коротко:
+
+- **Спершу шукай наявний код** і перевикористовуй його. Бачиш у межах задачі, як спростити, — спрощуй.
+- **Бекенд — шарами:** роутери (HTTP) → сервіси (бізнес-логіка) → репозиторії (запити до бази) → моделі; схеми Pydantic — окремо. SQL лише в репозиторіях, бізнес-правила лише в сервісах.
+- **Фронтенд — шарами:** компоненти показують, хуки містять логіку, запити йдуть лише через `src/api/`.
+- **ООП там, де воно спрощує:** класи для сервісів, репозиторіїв і адаптерів із залежностями через конструктор; value objects — frozen dataclass; композиція замість наслідування.
+- **Найкращі практики** обох стеків: типи всюди, асинхронний IO, дрібні функції, зрозумілі імена, тести на кожен шар.
+- **Жодних доступів у коді.** Паролі, ключі й токени — лише через змінні середовища; кожна нова змінна — в `.env.example` з вигаданим значенням.
 
 ## Перед початком
 

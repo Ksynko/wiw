@@ -302,7 +302,7 @@ const T = (en, uk) => ({ en, uk });
 
 /* ---------------- Shell ---------------- */
 const SHELL = {
-  eyebrow: T("WIW · pet project · spec v0.23 · December 2026", "WIW · пет-проєкт · специфікація v0.23 · грудень 2026"),
+  eyebrow: T("WIW · pet project · spec v0.24 · December 2026", "WIW · пет-проєкт · специфікація v0.24 · грудень 2026"),
   sub: T("A wishlist you can sort by occasion, price and person, share with family, friends or colleagues, and open by link without an account.",
          "Список бажань, який можна впорядкувати за приводом, ціною й людиною, поділитися з родиною, друзями чи колегами та відкрити за посиланням без акаунта."),
   features: T("Feature spec", "Специфікація функцій"),
@@ -634,6 +634,11 @@ const ADRS = [
     w: [T("The whole MVP can be built and tested with no AWS account and no cost.", "Увесь MVP можна зробити й протестувати без акаунта AWS і без витрат."), T("Fast feedback: one command starts everything.", "Швидкий зворотний зв’язок: одна команда запускає все."), T("The same code runs in both places: MinIO and ElasticMQ speak the S3 and SQS APIs.", "Той самий код працює в обох місцях: MinIO та ElasticMQ підтримують API S3 і SQS.")],
     t: [T("Cognito and Google sign-in, DSQL specifics, Lambda cold starts, email deliverability and Bedrock are only checked at the first deploy, so it happens before the public beta.", "Cognito і вхід через Google, особливості DSQL, холодний старт Lambda, доставка листів і Bedrock перевіряються лише під час першого розгортання, тому воно відбувається до публічної бети."), T("Dev sign-in must never work in AWS: it is off unless APP_ENV = local, and a test checks that.", "Dev-вхід ніколи не має працювати в AWS: він вимкнений, якщо APP_ENV не local, і це перевіряє тест.")],
     r: T("LocalStack (Cognito emulation is paid and the setup is heavier); developing against a real AWS dev stack from day one (needs the account now, costs money, slower feedback).", "LocalStack (емуляція Cognito платна, а налаштування важче); розробка з першого дня на справжньому dev-стеку в AWS (потрібен акаунт уже зараз, коштує грошей, повільніший зворотний зв’язок).") },
+  { id: "ADR-17", st: "a", n: T("Layered code and OOP where it helps", "Код шарами й ООП там, де воно допомагає"),
+    d: T("Backend in layers, an MVC analogue for FastAPI: routers (controllers, HTTP only) → services (business logic, classes) → repositories (all database queries) → SQLAlchemy models; Pydantic schemas are the views. Dependencies flow one way and are passed into constructors. Frontend: components only render, hooks hold the logic, API calls go only through src/api/. Classes for services, repositories and adapters; frozen dataclasses for value objects; composition over inheritance. Reuse existing code and simplify within the task. Secrets only in environment variables.", "Бекенд шарами, аналог MVC для FastAPI: роутери (контролери, лише HTTP) → сервіси (бізнес-логіка, класи) → репозиторії (усі запити до бази) → моделі SQLAlchemy; схеми Pydantic — це представлення. Залежності йдуть в один бік і передаються в конструктор. Фронтенд: компоненти лише показують, хуки містять логіку, запити до API — лише через src/api/. Класи для сервісів, репозиторіїв і адаптерів; frozen dataclass для value objects; композиція замість наслідування. Перевикористовуємо наявний код і спрощуємо в межах задачі. Секрети — лише в змінних середовища."),
+    w: [T("Business rules can be tested without HTTP or a database, using fake repositories.", "Бізнес-правила можна тестувати без HTTP і бази, з фейковими репозиторіями."), T("All SQL lives in one layer, which keeps the DSQL rules (ADR-03) in one place.", "Увесь SQL в одному шарі, тож правила DSQL (ADR-03) зібрані в одному місці."), T("Permissions stay in services (ADR-06) and can’t leak into routers.", "Права доступу лишаються в сервісах (ADR-06) і не розповзаються по роутерах.")],
+    t: [T("More files and a little boilerplate for simple CRUD.", "Більше файлів і трохи шаблонного коду для простого CRUD.")],
+    r: T("Fat routers with SQL inside (fast at first, hard to test and to keep the surprise rule); a full domain-driven design with aggregates and events (too heavy for this project).", "Товсті роутери з SQL усередині (швидко на старті, важко тестувати й тримати правило сюрпризу); повний domain-driven design з агрегатами й подіями (заважкий для цього проєкту).") },
 ];
 const MODEL = [
   ["users", "id, cognito_sub, email, name, avatar_key, currency, locale, blocked_at?", T("Created on first API call; currency = UAH by default; locale = uk | en", "Створюється під час першого запиту до API; currency = UAH за замовчуванням; locale = uk | en")],
@@ -680,7 +685,10 @@ const REPO = `wiw/
       api/          # FastAPI routers
       models/       # SQLAlchemy
       schemas/      # Pydantic, one set per role
-      services/     # business logic, permissions.py
+      services/     # business logic (classes), permissions.py
+      repositories/ # all database queries (classes)
+      domain/       # pure logic: enums, value objects
+      core/         # settings, db session, dependency wiring, errors
       adapters/     # storage, queue, mail, auth, llm: local + aws (ADR-16)
       workers/      # link parser, reminders, price checks
     migrations/     # Alembic
@@ -1795,10 +1803,10 @@ const H_ROLES = [
     k: T("CLAUDE.md, ROADMAP.md, SPEC.md, ADRs, the ask-first list", "CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати»"),
     t: T("Reads the repo, starts subagents, git and gh, talks to the owner. Doesn’t write feature code itself.", "Читає репозиторій, запускає субагентів, git і gh, спілкується з власником. Сам код функцій не пише.") },
   { n: T("builder", "builder (будівельник)"), st: "a", when: T("Every coding task", "Кожна задача з кодом"),
-    k: T("dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en", "dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en"),
+    k: T("Stack: Python 3.12, FastAPI, SQLAlchemy, Alembic, pytest; React, TypeScript, Vite, TanStack Query, i18next, Vitest, Playwright. Skills: code-architecture, dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en", "Стек: Python 3.12, FastAPI, SQLAlchemy, Alembic, pytest; React, TypeScript, Vite, TanStack Query, i18next, Vitest, Playwright. Скіли: code-architecture, dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en"),
     t: T("Read, Edit, Write, Bash, Grep, Glob in its task branch. No deploys; infra/ only for infra tasks.", "Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач.") },
   { n: T("reviewer", "reviewer (рецензент)"), st: "a", when: T("After every builder task, before the PR", "Після кожної задачі builder, до PR"),
-    k: T("permissions-and-privacy, dsql-migrations, i18n-uk-en, the task’s Done-when", "permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі"),
+    k: T("code-architecture, permissions-and-privacy, dsql-migrations, i18n-uk-en, the task’s Done-when", "code-architecture, permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі"),
     t: T("Read-only: Read, Grep, Glob, Bash for git diff and tests. Never edits code.", "Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код.") },
   { n: T("e2e", "e2e (наскрізні тести)"), st: "p", when: T("From phase 1, after features with screens", "З етапу 1, після функцій з екранами"),
     k: T("e2e-flows: scenarios per role from SPEC.md", "e2e-flows: сценарії для кожної ролі зі SPEC.md"),
@@ -1825,6 +1833,7 @@ const H_GATES = [
   T("Being stuck: three failed attempts on the same problem", "Застрягання: три невдалі спроби з тією самою проблемою"),
 ];
 const H_SKILLS = [
+  { n: "code-architecture", st: "c", d: T("Backend and frontend layers, OOP where it helps, reusing and simplifying code, secrets only in environment variables", "Шари бекенду й фронтенду, ООП там, де доречно, перевикористання й спрощення коду, секрети лише в змінних середовища") },
   { n: "dsql-migrations", st: "c", d: T("Aurora DSQL rules: UUID keys, no foreign keys, one DDL per migration, retries on conflicts", "Правила Aurora DSQL: ключі UUID, без зовнішніх ключів, одна DDL на міграцію, повтори при конфліктах") },
   { n: "permissions-and-privacy", st: "c", d: T("Roles, who sees what, the surprise rule, address rules, the test matrix", "Ролі, хто що бачить, правило сюрпризу, правила адреси, матриця тестів") },
   { n: "adapters-local-aws", st: "c", d: T("Adapter interfaces, APP_ENV, local services and ports, dev sign-in guard", "Інтерфейси адаптерів, APP_ENV, локальні сервіси й порти, захист dev-входу") },
@@ -1848,7 +1857,7 @@ const H_PRACTICES = [
   T("Keep a log per task: who did what, how many review rounds, rough cost.", "Вести журнал на кожну задачу: хто що зробив, скільки раундів рецензії, приблизна вартість."),
 ];
 const H_EVO = [
-  T("Now (variant A): Claude Code with CLAUDE.md, subagents builder and reviewer, four skills and safety settings. Tasks run one at a time; you start each session.", "Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, чотирма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви."),
+  T("Now (variant A): Claude Code with CLAUDE.md, subagents builder and reviewer, five skills and safety settings. Tasks run one at a time; you start each session.", "Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, п’ятьма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви."),
   T("Phase 1: add the e2e agent and the designer; try parallel tasks in separate git worktrees.", "Етап 1: додати e2e-агента й дизайнера; спробувати паралельні задачі в окремих git worktree."),
   T("Phase 1.5: add devops; hooks run checks automatically; CI becomes the merge gate.", "Етап 1.5: додати devops; хуки автоматично запускають перевірки; CI стає умовою злиття."),
   T("After launch: the monitor runs daily on a schedule.", "Після запуску: монітор працює щодня за розкладом."),

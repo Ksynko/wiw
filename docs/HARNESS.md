@@ -43,8 +43,8 @@ Owner: reviews every PR and merges it herself
 | Роль | Коли | Знання (скіли) | Інструменти й права | Статус |
 |---|---|---|---|---|
 | **Оркестратор** | Завжди: головна сесія Claude Code | CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати» | Читає репозиторій, запускає субагентів, git і gh, спілкується з власником. Сам код функцій не пише. | Активна |
-| **builder (будівельник)** | Кожна задача з кодом | dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
-| **reviewer (рецензент)** | Після кожної задачі builder, до PR | permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі | Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код. | Активна |
+| **builder (будівельник)** | Кожна задача з кодом | Стек: Python 3.12, FastAPI, SQLAlchemy, Alembic, pytest; React, TypeScript, Vite, TanStack Query, i18next, Vitest, Playwright. Скіли: code-architecture, dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
+| **reviewer (рецензент)** | Після кожної задачі builder, до PR | code-architecture, permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі | Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код. | Активна |
 | **e2e (наскрізні тести)** | З етапу 1, після функцій з екранами | e2e-flows: сценарії для кожної ролі зі SPEC.md | Браузер через Playwright, Mailpit, dev-вхід за кожну роль. | Заплановано |
 | **designer (дизайнер)** | На запит, для екранів і візуальних змін | Дизайн-токени, доступність, тексти інтерфейсу українською | Скріншоти й зір моделі; пропонує зміни, власник їх затверджує. | Заплановано |
 | **devops** | З етапу 1.5 | AWS CDK на Python, Cognito, DSQL, SES, GitHub Actions з OIDC; release-checklist | cdk synth і cdk diff, AWS CLI лише на читання, PR в infra/. Розгортає пайплайн; prod — лише після підтвердження власника. | Заплановано |
@@ -78,6 +78,7 @@ Owner: reviews every PR and merges it herself
 
 | Скіл | Що всередині | Статус |
 |---|---|---|
+| `code-architecture` | Шари бекенду й фронтенду, ООП там, де доречно, перевикористання й спрощення коду, секрети лише в змінних середовища | Створено |
 | `dsql-migrations` | Правила Aurora DSQL: ключі UUID, без зовнішніх ключів, одна DDL на міграцію, повтори при конфліктах | Створено |
 | `permissions-and-privacy` | Ролі, хто що бачить, правило сюрпризу, правила адреси, матриця тестів | Створено |
 | `adapters-local-aws` | Інтерфейси адаптерів, APP_ENV, локальні сервіси й порти, захист dev-входу | Створено |
@@ -103,7 +104,7 @@ Owner: reviews every PR and merges it herself
 
 ## Як розвиватиметься harness
 
-1. Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, чотирма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви.
+1. Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, п’ятьма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви.
 2. Етап 1: додати e2e-агента й дизайнера; спробувати паралельні задачі в окремих git worktree.
 3. Етап 1.5: додати devops; хуки автоматично запускають перевірки; CI стає умовою злиття.
 4. Після запуску: монітор працює щодня за розкладом.
