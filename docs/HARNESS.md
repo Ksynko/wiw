@@ -8,14 +8,14 @@
 ## Як проходить одна задача
 
 ```
-ROADMAP.md: next unchecked subtask
+ROADMAP.md: next unchecked task (e.g. 0.2)
         │
         ▼
 Orchestrator (main Claude Code session)
   writes a brief: goal, Done-when, files, skills to read
         │
         ▼
-builder (subagent, branch task/<id>-<slug>)
+builder (subagent, branch task/<id>-<slug> from origin/main)
   tests from Done-when → code → local checks → report
         │
         ▼
@@ -38,7 +38,7 @@ Owner: reviews every PR and merges it herself
 | Роль | Коли | Знання (скіли) | Інструменти й права | Статус |
 |---|---|---|---|---|
 | **Оркестратор** | Завжди: головна сесія Claude Code | CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати» | Читає репозиторій, запускає субагентів, git і gh, спілкується з власником. Сам код функцій не пише. | Активна |
-| **builder (будівельник)** | Кожна підзадача з кодом | dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
+| **builder (будівельник)** | Кожна задача з кодом | dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
 | **reviewer (рецензент)** | Після кожної задачі builder, до PR | permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі | Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код. | Активна |
 | **e2e (наскрізні тести)** | З етапу 1, після функцій з екранами | e2e-flows: сценарії для кожної ролі зі SPEC.md | Браузер через Playwright, Mailpit, dev-вхід за кожну роль. | Заплановано |
 | **designer (дизайнер)** | На запит, для екранів і візуальних змін | Дизайн-токени, доступність, тексти інтерфейсу українською | Скріншоти й зір моделі; пропонує зміни, власник їх затверджує. | Заплановано |
@@ -74,7 +74,7 @@ Owner: reviews every PR and merges it herself
 ## Правила harness
 
 - Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат.
-- Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main; кожен PR переглядає й зливає сама власниця. Це забезпечено трьома способами: CLAUDE.md, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub.
+- Кожна задача агента йде через PR: одна задача з roadmap → одна гілка → один PR; підзадачі — це коміти. Це стосується будь-якої зміни, зокрема документації, roadmap і конфігурації агентів. Кожен PR переглядає й зливає сама власниця. Забезпечено чотирма способами: CLAUDE.md, хук, що блокує commit, push і merge у main, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub.
 - Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами.
 - Хто писав код, той його не затверджує: рецензент працює з чистим контекстом.
 - Мінімальні права: кожна роль має лише потрібні їй інструменти.
@@ -100,5 +100,6 @@ Owner: reviews every PR and merges it herself
 | `.claude/agents/reviewer.md` | Субагент-рецензент |
 | `.claude/skills/*/SKILL.md` | Скіли, що підвантажуються за потреби |
 | `.claude/settings.json` | Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами |
+| `.claude/hooks/guard-main.sh` | Хук, що блокує commit, push і merge у main та будь-який push у main |
 | `.github/pull_request_template.md` | Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці |
 | `docs/HARNESS.md` | Цей опис |

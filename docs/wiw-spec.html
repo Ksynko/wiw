@@ -1762,14 +1762,14 @@ const H_UI = {
   evoT: T("How the harness grows", "Як розвиватиметься harness"),
   filesT: T("Files", "Файли"),
 };
-const H_FLOW = `ROADMAP.md: next unchecked subtask
+const H_FLOW = `ROADMAP.md: next unchecked task (e.g. 0.2)
         │
         ▼
 Orchestrator (main Claude Code session)
   writes a brief: goal, Done-when, files, skills to read
         │
         ▼
-builder (subagent, branch task/<id>-<slug>)
+builder (subagent, branch task/<id>-<slug> from origin/main)
   tests from Done-when → code → local checks → report
         │
         ▼
@@ -1789,7 +1789,7 @@ const H_ROLES = [
   { n: T("Orchestrator", "Оркестратор"), st: "a", when: T("Always: the main Claude Code session", "Завжди: головна сесія Claude Code"),
     k: T("CLAUDE.md, ROADMAP.md, SPEC.md, ADRs, the ask-first list", "CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати»"),
     t: T("Reads the repo, starts subagents, git and gh, talks to the owner. Doesn’t write feature code itself.", "Читає репозиторій, запускає субагентів, git і gh, спілкується з власником. Сам код функцій не пише.") },
-  { n: T("builder", "builder (будівельник)"), st: "a", when: T("Every coding subtask", "Кожна підзадача з кодом"),
+  { n: T("builder", "builder (будівельник)"), st: "a", when: T("Every coding task", "Кожна задача з кодом"),
     k: T("dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en", "dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en"),
     t: T("Read, Edit, Write, Bash, Grep, Glob in its task branch. No deploys; infra/ only for infra tasks.", "Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач.") },
   { n: T("reviewer", "reviewer (рецензент)"), st: "a", when: T("After every builder task, before the PR", "Після кожної задачі builder, до PR"),
@@ -1830,7 +1830,7 @@ const H_SKILLS = [
 ];
 const H_PRACTICES = [
   T("The repository is the source of truth: tasks, criteria and decisions live in docs/; agents read briefs from there and write results back.", "Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат."),
-  T("One subtask → one branch → one PR. Nobody pushes to main directly; the owner reviews and merges every PR herself. This is enforced three ways: CLAUDE.md, denied merge commands in .claude/settings.json, and a ruleset on main in GitHub.", "Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main; кожен PR переглядає й зливає сама власниця. Це забезпечено трьома способами: CLAUDE.md, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub."),
+  T("Every agent task goes through a PR: one roadmap task → one branch → one PR; subtasks are commits. This covers any change, including docs, the roadmap and agent config. The owner reviews and merges every PR herself. Enforced four ways: CLAUDE.md, a hook that blocks commit, push and merge on main, denied merge commands in .claude/settings.json, and a ruleset on main in GitHub.", "Кожна задача агента йде через PR: одна задача з roadmap → одна гілка → один PR; підзадачі — це коміти. Це стосується будь-якої зміни, зокрема документації, roadmap і конфігурації агентів. Кожен PR переглядає й зливає сама власниця. Забезпечено чотирма способами: CLAUDE.md, хук, що блокує commit, push і merge у main, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub."),
   T("Checks before code: Done-when becomes tests first.", "Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами."),
   T("The one who wrote the code never approves it: the reviewer works in a fresh context.", "Хто писав код, той його не затверджує: рецензент працює з чистим контекстом."),
   T("Least privilege: each role gets only the tools it needs.", "Мінімальні права: кожна роль має лише потрібні їй інструменти."),
@@ -1852,6 +1852,7 @@ const H_FILES = [
   [".claude/agents/reviewer.md", T("Reviewer subagent", "Субагент-рецензент")],
   [".claude/skills/*/SKILL.md", T("Skills loaded on demand", "Скіли, що підвантажуються за потреби")],
   [".claude/settings.json", T("Safety settings: blocked commands (including PR merges) and secret files", "Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами")],
+  [".claude/hooks/guard-main.sh", T("Hook that blocks commit, push and merge on main and any push into main", "Хук, що блокує commit, push і merge у main та будь-який push у main")],
   [".github/pull_request_template.md", T("PR template: task, Done-when, how it was tested, review verdict, what needs the owner’s decision", "Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці")],
   ["docs/HARNESS.md", T("This description", "Цей опис")],
 ];

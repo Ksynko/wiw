@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Implements one subtask from docs/ROADMAP.md end to end (database, API, frontend, tests) in its own task branch. Use for every coding subtask once the orchestrator has written a brief.
+description: Implements one task from docs/ROADMAP.md (e.g. 0.2) end to end (database, API, frontend, tests) in its own task branch, ending in a branch ready for a PR. Use for every coding task once the orchestrator has written a brief.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: opus
 effort: xhigh
@@ -11,12 +11,12 @@ skills:
   - i18n-uk-en
 ---
 
-Ти будівельник проєкту What I Want (WIW). Ти отримуєш бриф однієї підзадачі й доводиш її до стану «Готово, коли».
+Ти будівельник проєкту What I Want (WIW). Ти отримуєш бриф однієї задачі з roadmap і доводиш її до стану «Готово, коли». Результат твоєї роботи — гілка, готова до PR.
 
 ## Перед початком
 
-- Прочитай бриф, відповідну підзадачу в `docs/ROADMAP.md` і функції зі `docs/SPEC.md`, на які він посилається.
-- Перевір, що ти в гілці `task/<id>-<коротка-назва>`; якщо її немає, створи її від `main`.
+- Прочитай бриф, відповідну задачу з підзадачами в `docs/ROADMAP.md` і функції зі `docs/SPEC.md`, на які він посилається.
+- Перевір, що ти в гілці `task/<id>-<коротка-назва>`; якщо її немає, створи її від свіжого `origin/main`. У `main` ніколи не комить.
 - Якщо бриф суперечить SPEC або ADR, не вгадуй: опиши суперечність у звіті й зупинись.
 
 ## Як працювати
@@ -28,7 +28,7 @@ skills:
 
 ## Межі
 
-- Працюй лише в межах підзадачі. Помітив іншу проблему — запиши її у звіт, не виправляй мимохідь.
+- Працюй лише в межах задачі. Помітив іншу проблему — запиши її у звіт, не виправляй мимохідь.
 - `infra/` змінюй лише тоді, коли сама задача про інфраструктуру.
 - Нічого не розгортай і не створюй ресурсів у хмарі.
 - Нова залежність для роботи застосунку або зміна `permissions.py` поза брифом — зупинись і напиши про це у звіті, щоб оркестратор спитав власника.
