@@ -26,7 +26,12 @@ reviewer (subagent, fresh context, read-only)
   APPROVE  or  CHANGES_REQUESTED (max 3 rounds)
         │
         ▼
-Orchestrator: checks Done-when, ticks ROADMAP.md, pushes, opens PR
+Orchestrator: re-runs all checks, checks Done-when,
+  CHANGELOG.md entry, ticks ROADMAP.md, pushes
+        │
+        ▼
+scripts/gh-wiw pr create: summary, what was done,
+  checks with ✅/❌, reviewer verdict + quick summary
         │
         ▼
 Owner: reviews every PR and merges it herself
@@ -44,6 +49,16 @@ Owner: reviews every PR and merges it herself
 | **designer (дизайнер)** | На запит, для екранів і візуальних змін | Дизайн-токени, доступність, тексти інтерфейсу українською | Скріншоти й зір моделі; пропонує зміни, власник їх затверджує. | Заплановано |
 | **devops** | З етапу 1.5 | AWS CDK на Python, Cognito, DSQL, SES, GitHub Actions з OIDC; release-checklist | cdk synth і cdk diff, AWS CLI лише на читання, PR в infra/. Розгортає пайплайн; prod — лише після підтвердження власника. | Заплановано |
 | **monitor (моніторинг)** | Після запуску, раз на день | incident-runbook, метрики продукту, витрати | AWS лише на читання (CloudWatch, витрати), створює issues, надсилає щоденний звіт. | Заплановано |
+
+## Як агенти відкривають PR
+
+Агенти пушать через SSH від імені Ksynko і відкривають PR через scripts/gh-wiw. Скрипт використовує окремий токен GitHub, який може створювати PR, але не може їх зливати, тож правило «зливає лише власниця» тримається й технічно. Одноразове налаштування власницею:
+
+1. Увійшовши в GitHub як Ksynko: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Name: wiw-agents. Expiration: 90 днів. Repository access: Only select repositories → Ksynko/wiw.
+3. Repository permissions: Pull requests → Read and write; Contents → Read-only. Більше нічого.
+4. У терміналі: security add-generic-password -a Ksynko -s wiw-gh-token -w — і вставити токен, коли попросить. Він зберігається в Keychain macOS, не в репозиторії.
+5. Перевірка: scripts/gh-wiw pr list. Оновлювати токен кожні 90 днів; GitHub нагадає листом.
 
 ## Завжди спершу питати власника
 
@@ -76,6 +91,9 @@ Owner: reviews every PR and merges it herself
 - Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат.
 - Кожна задача агента йде через PR: одна задача з roadmap → одна гілка → один PR; підзадачі — це коміти. Це стосується будь-якої зміни, зокрема документації, roadmap і конфігурації агентів. Кожен PR переглядає й зливає сама власниця. Забезпечено чотирма способами: CLAUDE.md, хук, що блокує commit, push і merge у main, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub.
 - Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами.
+- Кожен PR відкриває агент, і PR пояснює себе сам: підсумок простими словами, що зроблено, кожна перевірка з реальним результатом, вердикт рецензента з коротким підсумком.
+- Результати перевірок у PR — лише те, що оркестратор сам запустив на фінальному стані гілки; що не запускалось, позначено як не запущене.
+- Кожен PR додає один зрозумілий рядок у CHANGELOG.md.
 - Хто писав код, той його не затверджує: рецензент працює з чистим контекстом.
 - Мінімальні права: кожна роль має лише потрібні їй інструменти.
 - Бюджети й умови зупинки: не більше 3 спроб або 3 раундів рецензії, далі — питання власнику.
@@ -101,5 +119,7 @@ Owner: reviews every PR and merges it herself
 | `.claude/skills/*/SKILL.md` | Скіли, що підвантажуються за потреби |
 | `.claude/settings.json` | Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами |
 | `.claude/hooks/guard-main.sh` | Хук, що блокує commit, push і merge у main та будь-який push у main |
-| `.github/pull_request_template.md` | Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці |
+| `.github/pull_request_template.md` | Шаблон PR: підсумок, що зроблено, перевірки з результатами, вердикт і короткий підсумок рецензента, «Готово, коли», журнал змін, рішення власниці |
+| `CHANGELOG.md` | Журнал змін; кожен PR додає запис у «Не випущено» |
+| `scripts/gh-wiw` | Запускає gh від імені Ksynko лише для цього репозиторію, з токеном із Keychain; може відкривати PR, але ніколи не зливає й не схвалює |
 | `docs/HARNESS.md` | Цей опис |

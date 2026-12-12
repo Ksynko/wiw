@@ -1780,7 +1780,12 @@ reviewer (subagent, fresh context, read-only)
   APPROVE  or  CHANGES_REQUESTED (max 3 rounds)
         │
         ▼
-Orchestrator: checks Done-when, ticks ROADMAP.md, pushes, opens PR
+Orchestrator: re-runs all checks, checks Done-when,
+  CHANGELOG.md entry, ticks ROADMAP.md, pushes
+        │
+        ▼
+scripts/gh-wiw pr create: summary, what was done,
+  checks with ✅/❌, reviewer verdict + quick summary
         │
         ▼
 Owner: reviews every PR and merges it herself
@@ -1832,6 +1837,9 @@ const H_PRACTICES = [
   T("The repository is the source of truth: tasks, criteria and decisions live in docs/; agents read briefs from there and write results back.", "Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат."),
   T("Every agent task goes through a PR: one roadmap task → one branch → one PR; subtasks are commits. This covers any change, including docs, the roadmap and agent config. The owner reviews and merges every PR herself. Enforced four ways: CLAUDE.md, a hook that blocks commit, push and merge on main, denied merge commands in .claude/settings.json, and a ruleset on main in GitHub.", "Кожна задача агента йде через PR: одна задача з roadmap → одна гілка → один PR; підзадачі — це коміти. Це стосується будь-якої зміни, зокрема документації, roadmap і конфігурації агентів. Кожен PR переглядає й зливає сама власниця. Забезпечено чотирма способами: CLAUDE.md, хук, що блокує commit, push і merge у main, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub."),
   T("Checks before code: Done-when becomes tests first.", "Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами."),
+  T("Every PR is opened by the agent and explains itself: a plain-language summary, what was done, every check with its real result, and the reviewer’s verdict with a short summary.", "Кожен PR відкриває агент, і PR пояснює себе сам: підсумок простими словами, що зроблено, кожна перевірка з реальним результатом, вердикт рецензента з коротким підсумком."),
+  T("Check results in a PR are only what the orchestrator ran itself on the final branch; anything not run is marked as not run.", "Результати перевірок у PR — лише те, що оркестратор сам запустив на фінальному стані гілки; що не запускалось, позначено як не запущене."),
+  T("Every PR adds a one-line, plain-language entry to CHANGELOG.md.", "Кожен PR додає один зрозумілий рядок у CHANGELOG.md."),
   T("The one who wrote the code never approves it: the reviewer works in a fresh context.", "Хто писав код, той його не затверджує: рецензент працює з чистим контекстом."),
   T("Least privilege: each role gets only the tools it needs.", "Мінімальні права: кожна роль має лише потрібні їй інструменти."),
   T("Budgets and stop conditions: at most 3 attempts or 3 review rounds, then ask the owner.", "Бюджети й умови зупинки: не більше 3 спроб або 3 раундів рецензії, далі — питання власнику."),
@@ -1853,9 +1861,23 @@ const H_FILES = [
   [".claude/skills/*/SKILL.md", T("Skills loaded on demand", "Скіли, що підвантажуються за потреби")],
   [".claude/settings.json", T("Safety settings: blocked commands (including PR merges) and secret files", "Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами")],
   [".claude/hooks/guard-main.sh", T("Hook that blocks commit, push and merge on main and any push into main", "Хук, що блокує commit, push і merge у main та будь-який push у main")],
-  [".github/pull_request_template.md", T("PR template: task, Done-when, how it was tested, review verdict, what needs the owner’s decision", "Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці")],
+  [".github/pull_request_template.md", T("PR template: summary, what was done, checks with results, reviewer verdict and quick summary, Done-when, changelog, owner decisions", "Шаблон PR: підсумок, що зроблено, перевірки з результатами, вердикт і короткий підсумок рецензента, «Готово, коли», журнал змін, рішення власниці")],
+  ["CHANGELOG.md", T("Change log; every PR adds an entry under “Unreleased”", "Журнал змін; кожен PR додає запис у «Не випущено»")],
+  ["scripts/gh-wiw", T("Runs gh as Ksynko for this repo only, with a Keychain token; can open PRs but never merge or approve", "Запускає gh від імені Ksynko лише для цього репозиторію, з токеном із Keychain; може відкривати PR, але ніколи не зливає й не схвалює")],
   ["docs/HARNESS.md", T("This description", "Цей опис")],
 ];
+
+const H_PR = {
+  title: T("How agents open PRs", "Як агенти відкривають PR"),
+  lead: T("Agents push over SSH as Ksynko and open PRs through scripts/gh-wiw. The script uses a separate GitHub token that can create PRs but cannot merge them, so the rule “only the owner merges” also holds technically. One-time setup by the owner:", "Агенти пушать через SSH від імені Ksynko і відкривають PR через scripts/gh-wiw. Скрипт використовує окремий токен GitHub, який може створювати PR, але не може їх зливати, тож правило «зливає лише власниця» тримається й технічно. Одноразове налаштування власницею:"),
+  steps: [
+    T("Signed in to GitHub as Ksynko: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.", "Увійшовши в GitHub як Ksynko: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token."),
+    T("Name: wiw-agents. Expiration: 90 days. Repository access: Only select repositories → Ksynko/wiw.", "Name: wiw-agents. Expiration: 90 днів. Repository access: Only select repositories → Ksynko/wiw."),
+    T("Repository permissions: Pull requests → Read and write; Contents → Read-only. Nothing else.", "Repository permissions: Pull requests → Read and write; Contents → Read-only. Більше нічого."),
+    T("In the terminal: security add-generic-password -a Ksynko -s wiw-gh-token -w — then paste the token when asked. It is stored in the macOS Keychain, not in the repo.", "У терміналі: security add-generic-password -a Ksynko -s wiw-gh-token -w — і вставити токен, коли попросить. Він зберігається в Keychain macOS, не в репозиторії."),
+    T("Check: scripts/gh-wiw pr list. Renew the token every 90 days; GitHub sends a reminder.", "Перевірка: scripts/gh-wiw pr list. Оновлювати токен кожні 90 днів; GitHub нагадає листом."),
+  ],
+};
 
 function renderHarness() {
   const lis = (arr) => `<ul class="qlist">${arr.map((x) => `<li>${esc(tx(x))}</li>`).join("")}</ul>`;
@@ -1866,6 +1888,7 @@ function renderHarness() {
   <div class="section"><h2>${tx(H_UI.rolesT)}</h2><div class="table-wrap"><table>
     <thead><tr><th>${tx(H_UI.role)}</th><th>${tx(H_UI.when)}</th><th>${tx(H_UI.knows)}</th><th>${tx(H_UI.tools)}</th><th>${tx(H_UI.status)}</th></tr></thead>
     <tbody>${H_ROLES.map((r) => `<tr><td><b>${esc(tx(r.n))}</b></td><td>${esc(tx(r.when))}</td><td class="muted">${esc(tx(r.k))}</td><td>${esc(tx(r.t))}</td><td><span class="pill ${r.st === "a" ? "ok" : "plain"}">${tx(r.st === "a" ? H_UI.active : H_UI.planned)}</span></td></tr>`).join("")}</tbody></table></div></div>
+  <div class="section"><h2>${tx(H_PR.title)}</h2><p class="muted" style="max-width:72ch">${tx(H_PR.lead)}</p><ol class="qlist">${H_PR.steps.map((x) => `<li>${esc(tx(x))}</li>`).join("")}</ol></div>
   <div class="section"><h2>${tx(H_UI.gatesT)}</h2><p class="muted">${tx(H_UI.gatesLead)}</p>${lis(H_GATES)}</div>
   <div class="section"><h2>${tx(H_UI.skillsT)}</h2><div class="table-wrap"><table><tbody>
     ${H_SKILLS.map((s) => `<tr><td class="mono">${s.n}</td><td>${esc(tx(s.d))}</td><td><span class="pill ${s.st === "c" ? "ok" : "plain"}">${tx(s.st === "c" ? H_UI.created : H_UI.later)}</span></td></tr>`).join("")}</tbody></table></div></div>
