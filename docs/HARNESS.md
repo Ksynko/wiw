@@ -52,7 +52,7 @@ Owner: reviews every PR and merges it herself
 
 ## Як агенти відкривають PR
 
-Агенти пушать через SSH від імені Ksynko і відкривають PR через scripts/gh-wiw. Скрипт використовує окремий токен GitHub, який може створювати PR, але не може їх зливати, тож правило «зливає лише власниця» тримається й технічно. Одноразове налаштування власницею:
+Агенти пушать через SSH від імені Ksynko і відкривають PR через scripts/gh-wiw. Скрипт дозволяє лише команди для створення PR, але справжня гарантія — сам токен: він може створювати PR і не має права їх зливати (для злиття потрібен Contents: write), плюс правило для main на GitHub. Також агентам заборонено читати токен з Keychain напряму. Одноразове налаштування власницею:
 
 1. Увійшовши в GitHub як Ksynko: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
 2. Name: wiw-agents. Expiration: 90 днів. Repository access: Only select repositories → Ksynko/wiw.
