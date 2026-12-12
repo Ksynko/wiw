@@ -1780,10 +1780,11 @@ reviewer (subagent, fresh context, read-only)
   APPROVE  or  CHANGES_REQUESTED (max 3 rounds)
         │
         ▼
-Orchestrator: checks Done-when, ticks ROADMAP.md, opens PR
+Orchestrator: checks Done-when, ticks ROADMAP.md, pushes, opens PR
         │
         ▼
-Owner: approves anything on the "ask first" list`;
+Owner: reviews every PR and merges it herself
+  (agents never merge; main is protected on GitHub)`;
 const H_ROLES = [
   { n: T("Orchestrator", "Оркестратор"), st: "a", when: T("Always: the main Claude Code session", "Завжди: головна сесія Claude Code"),
     k: T("CLAUDE.md, ROADMAP.md, SPEC.md, ADRs, the ask-first list", "CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати»"),
@@ -1808,6 +1809,7 @@ const H_ROLES = [
     t: T("Read-only AWS (CloudWatch, costs), creates issues, sends a daily report.", "AWS лише на читання (CloudWatch, витрати), створює issues, надсилає щоденний звіт.") },
 ];
 const H_GATES = [
+  T("Merging any pull request: only the owner merges, after her own review", "Злиття будь-якого PR: зливає лише власниця, після власного перегляду"),
   T("Deploying to production", "Розгортання в prod"),
   T("Anything that costs money: AWS resources, the domain, paid services", "Усе, що коштує грошей: ресурси AWS, домен, платні сервіси"),
   T("Deleting data or rewriting git history", "Видалення даних або переписування історії git"),
@@ -1828,7 +1830,7 @@ const H_SKILLS = [
 ];
 const H_PRACTICES = [
   T("The repository is the source of truth: tasks, criteria and decisions live in docs/; agents read briefs from there and write results back.", "Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат."),
-  T("One subtask → one branch → one PR. Nobody pushes to main directly.", "Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main."),
+  T("One subtask → one branch → one PR. Nobody pushes to main directly; the owner reviews and merges every PR herself. This is enforced three ways: CLAUDE.md, denied merge commands in .claude/settings.json, and a ruleset on main in GitHub.", "Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main; кожен PR переглядає й зливає сама власниця. Це забезпечено трьома способами: CLAUDE.md, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub."),
   T("Checks before code: Done-when becomes tests first.", "Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами."),
   T("The one who wrote the code never approves it: the reviewer works in a fresh context.", "Хто писав код, той його не затверджує: рецензент працює з чистим контекстом."),
   T("Least privilege: each role gets only the tools it needs.", "Мінімальні права: кожна роль має лише потрібні їй інструменти."),
@@ -1849,7 +1851,8 @@ const H_FILES = [
   [".claude/agents/builder.md", T("Builder subagent", "Субагент-будівельник")],
   [".claude/agents/reviewer.md", T("Reviewer subagent", "Субагент-рецензент")],
   [".claude/skills/*/SKILL.md", T("Skills loaded on demand", "Скіли, що підвантажуються за потреби")],
-  [".claude/settings.json", T("Safety settings: blocked commands and secret files", "Налаштування безпеки: заборонені команди й файли із секретами")],
+  [".claude/settings.json", T("Safety settings: blocked commands (including PR merges) and secret files", "Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами")],
+  [".github/pull_request_template.md", T("PR template: task, Done-when, how it was tested, review verdict, what needs the owner’s decision", "Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці")],
   ["docs/HARNESS.md", T("This description", "Цей опис")],
 ];
 

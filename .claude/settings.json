@@ -16,7 +16,12 @@
       "Bash(uv run cdk deploy *)",
       "Bash(cdk destroy *)",
       "Bash(npx cdk destroy *)",
-      "Bash(aws *)"
+      "Bash(aws *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr review *)",
+      "Bash(gh api *merge*)",
+      "Bash(gh api *protection*)",
+      "Bash(gh api *rulesets*)"
     ]
   }
 }

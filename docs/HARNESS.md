@@ -26,10 +26,11 @@ reviewer (subagent, fresh context, read-only)
   APPROVE  or  CHANGES_REQUESTED (max 3 rounds)
         │
         ▼
-Orchestrator: checks Done-when, ticks ROADMAP.md, opens PR
+Orchestrator: checks Done-when, ticks ROADMAP.md, pushes, opens PR
         │
         ▼
-Owner: approves anything on the "ask first" list
+Owner: reviews every PR and merges it herself
+  (agents never merge; main is protected on GitHub)
 ```
 
 ## Ролі
@@ -48,6 +49,7 @@ Owner: approves anything on the "ask first" list
 
 Усе інше агенти роблять самостійно.
 
+- Злиття будь-якого PR: зливає лише власниця, після власного перегляду
 - Розгортання в prod
 - Усе, що коштує грошей: ресурси AWS, домен, платні сервіси
 - Видалення даних або переписування історії git
@@ -72,7 +74,7 @@ Owner: approves anything on the "ask first" list
 ## Правила harness
 
 - Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат.
-- Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main.
+- Одна підзадача → одна гілка → один PR. Ніхто не пушить напряму в main; кожен PR переглядає й зливає сама власниця. Це забезпечено трьома способами: CLAUDE.md, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub.
 - Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами.
 - Хто писав код, той його не затверджує: рецензент працює з чистим контекстом.
 - Мінімальні права: кожна роль має лише потрібні їй інструменти.
@@ -97,5 +99,6 @@ Owner: approves anything on the "ask first" list
 | `.claude/agents/builder.md` | Субагент-будівельник |
 | `.claude/agents/reviewer.md` | Субагент-рецензент |
 | `.claude/skills/*/SKILL.md` | Скіли, що підвантажуються за потреби |
-| `.claude/settings.json` | Налаштування безпеки: заборонені команди й файли із секретами |
+| `.claude/settings.json` | Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами |
+| `.github/pull_request_template.md` | Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці |
 | `docs/HARNESS.md` | Цей опис |
