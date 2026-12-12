@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push origin main *)",
+      "Bash(git push origin main)",
+      "Bash(git reset --hard *)",
+      "Bash(cdk deploy *)",
+      "Bash(npx cdk deploy *)",
+      "Bash(uv run cdk deploy *)",
+      "Bash(cdk destroy *)",
+      "Bash(npx cdk destroy *)",
+      "Bash(aws *)"
+    ]
+  }
+}
