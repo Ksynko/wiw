@@ -4,7 +4,7 @@
 
 ## Task
 
-<!-- Roadmap task id and name from docs/ROADMAP.md, e.g. "0.2 Docker Compose". For changes outside the roadmap: "chore" or "docs" and the reason. -->
+<!-- Roadmap task id and name from docs/ROADMAP.md, translated into English, e.g. "0.3 FastAPI skeleton". For changes outside the roadmap: "chore" or "docs" and the reason. -->
 
 ## What was done
 
@@ -29,11 +29,11 @@
 
 **Reviewer's summary:** <!-- the reviewer's "Quick summary for the PR", 2–3 sentences -->
 
-**Left open (non-blocking):** <!-- findings that were not fixed, or "none" -->
+**Left open (non-blocking):** <!-- findings that were not fixed, translated into English, or "none" -->
 
 ## Done when
 
-<!-- Copy "Done when" from ROADMAP.md and tick what is done -->
+<!-- "Done when" from ROADMAP.md, translated into English; tick what is done -->
 - [ ]
 
 ## Changelog

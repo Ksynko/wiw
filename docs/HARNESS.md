@@ -125,6 +125,6 @@ Owner: reviews every PR and merges it herself
 | `.claude/settings.json` | Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами |
 | `.claude/hooks/guard-main.sh` | Хук, що блокує commit, push і merge у main та будь-який push у main |
 | `.github/pull_request_template.md` | Шаблон PR: підсумок, що зроблено, перевірки з результатами, вердикт і короткий підсумок рецензента, «Готово, коли», журнал змін, рішення власниці |
-| `CHANGELOG.md` | Журнал змін; кожен PR додає запис у «Не випущено» |
+| `CHANGELOG.md` | Журнал змін англійською; кожен PR додає запис у розділ «Unreleased» |
 | `scripts/gh-wiw` | Запускає gh від імені Ksynko лише для цього репозиторію, з токеном із Keychain; може відкривати PR, але ніколи не зливає й не схвалює |
 | `docs/HARNESS.md` | Цей опис |
