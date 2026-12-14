@@ -17,7 +17,7 @@ The full table is in `docs/SPEC.md`, section «Хто що бачить» ("who 
 
 1. **A collection is visible to** the list owner; members of the circles it is shared with (`collection_audiences`); guests only if the link is on, and only that collection.
 2. **The surprise rule:** the list owner never receives data about reservations or pledges. The list owner gets a separate Pydantic schema without those fields. We don't "hide it on the frontend"; we never send it.
-3. **Names** on reservations and pledges are visible only to people in the same circle the action came through (`via_circle_id`). Everyone else sees "Reserved".
+3. **Names** on reservations and pledges are visible only to people in the same circle the action came through (`via_circle_id`). Everyone else sees "Reserved" («Заброньовано»).
 4. **Delivery address:** visible to the circles in `address_circles` (Family by default). Guests get it only by email after reserving, if `address_to_guests`. Public endpoints never return the address.
 5. **Profile:** the birthday is visible to all circles; other fields to the circles in `profile_circles`.
 6. **Circles are private:** a person never learns which circle they are in or who else is in it.
