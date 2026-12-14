@@ -51,7 +51,7 @@ Current phase: **0 "Local foundation"**. There is no AWS account yet, and phases
 
 ## How the main session (orchestrator) works
 
-1. Take the first unfinished task from `docs/ROADMAP.md` (e.g. 0.2), unless the owner named another one. Create a branch for it from a fresh `origin/main`.
+1. Take the first unfinished task from `docs/ROADMAP.md` (e.g. 0.2), unless the owner named another one. First check the open PRs (`scripts/gh-wiw pr list`): if the work is related to one of them, continue on that PR's branch (see "Git"). Otherwise create a new branch from a fresh `origin/main`.
 2. Write a brief: the goal, "Done when", which files and SPEC features it touches, which skills to read. The brief asks `builder` to start with a step-by-step plan (tests → code for each step).
    If `builder` returns the plan because it touches something on the "ask first" list, show the plan to the owner and wait for her approval. Otherwise the plan goes into the PR description.
 3. Hand the brief to the `builder` subagent. Don't write feature code yourself.
@@ -99,6 +99,7 @@ Do these only after the owner's explicit approval in the current conversation:
 
 - **Every agent task goes through a PR.** One roadmap task → one branch `task/<id>-<short-name>` (e.g. `task/0.2-docker-compose`) → one PR. Subtasks are commits in that branch.
 - This applies to **any** change in the repository: code, docs, the roadmap, agent and skill configuration. There is no such thing as "a small change without a PR". Changes outside the roadmap go to a `chore/<short-name>` or `docs/<short-name>` branch.
+- **Related changes go into the open PR, not a new one.** Before creating a branch, check the open PRs (`scripts/gh-wiw pr list`). If the change is related to a PR that isn't merged yet — a follow-up, an extension of the same topic, the owner's comments, a fix — add it as new commits to that PR's branch, update the PR description and the changelog entry, and get the new commits reviewed. Open a new PR only for an unrelated change or a different roadmap task.
 - A new branch starts from a fresh `origin/main`.
 - **Agents' working files** — the task plan `TASK_PLAN.md` and the PR body `PR_BODY.md` — live in `$(git rev-parse --git-dir)/`: they never get committed and are separate for each git worktree. Short form: `.git/TASK_PLAN.md` and `.git/PR_BODY.md`. Overwrite them at the start of each task. The local `main` is only updated (`git pull`), never committed to. The `.claude/hooks/guard-main.sh` hook blocks commit, push and merge while the current branch is `main`.
 - Never commit directly to `main` and never force push.
