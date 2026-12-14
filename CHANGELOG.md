@@ -21,4 +21,5 @@ Sections: **Added** for new things; **Changed** for changes to existing behavior
 
 ### Changed
 
+- Agent and skill instructions (`CLAUDE.md`, `.claude/agents/`, `.claude/skills/`) are now in English, and agents talk to each other in English; reports to the owner stay in Ukrainian. (chore)
 - PR titles, PR descriptions and this changelog are now written in English. (chore, #3)

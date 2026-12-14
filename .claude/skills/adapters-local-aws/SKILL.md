@@ -3,32 +3,32 @@ name: adapters-local-aws
 description: How WIW talks to external services through adapters with local and AWS implementations chosen by APP_ENV, which local services replace AWS, and the dev sign-in guard. Use when code touches storage, queues, email, sign-in, LLM calls or configuration.
 ---
 
-# Адаптери: локально й в AWS (ADR-16)
+# Adapters: local and AWS (ADR-16)
 
-Кожен зовнішній сервіс схований за невеликим інтерфейсом у `backend/app/adapters/`. Реалізацію вибирає налаштування `APP_ENV` (`local` або `aws`). Бізнес-логіка не знає, де вона працює.
+Every external service sits behind a small interface in `backend/app/adapters/`. The `APP_ENV` setting (`local` or `aws`) picks the implementation. Business logic doesn't know where it runs.
 
-| Інтерфейс | Локально | AWS (етап 1.5) |
+| Interface | Local | AWS (phase 1.5) |
 |---|---|---|
-| `Storage` | MinIO через boto3 | S3 |
-| `Queue` | ElasticMQ через boto3 | SQS |
-| `Mailer` | SMTP у Mailpit (вебскринька на `localhost:8025`) | SES |
-| `AuthVerifier` | dev-токени, підписані локальним ключем | JWT від Cognito |
-| `LLM` | заглушка з передбачуваною відповіддю | Bedrock |
-| `Secrets` | значення зі змінних середовища (`.env`) | Secrets Manager або SSM Parameter Store: у змінній лише назва або ARN, значення читається під час роботи з кешуванням |
-| база | Postgres | Aurora DSQL (IAM) |
+| `Storage` | MinIO via boto3 | S3 |
+| `Queue` | ElasticMQ via boto3 | SQS |
+| `Mailer` | SMTP to Mailpit (web inbox at `localhost:8025`) | SES |
+| `AuthVerifier` | dev tokens signed with a local key | JWT from Cognito |
+| `LLM` | a stub with a predictable answer | Bedrock |
+| `Secrets` | values from environment variables (`.env`) | Secrets Manager or SSM Parameter Store: the variable holds only the name or ARN, the value is read at runtime and cached |
+| database | Postgres | Aurora DSQL (IAM) |
 
-## Правила
+## Rules
 
-- Код поза `adapters/` не імпортує `boto3`, `smtplib` чи SDK провайдерів напряму.
-- Налаштування — лише через pydantic-settings. Секрети — лише через адаптер `Secrets`, ніколи в коді: локально він бере значення зі змінних середовища, в AWS — за назвою з Secrets Manager або SSM. `.env` не комітимо, є `.env.example`.
-- Для кожного інтерфейсу є контрактні тести, які проходить локальна реалізація; AWS-реалізація проходитиме ті самі тести на етапі 1.5.
+- Code outside `adapters/` never imports `boto3`, `smtplib` or provider SDKs directly.
+- Settings only through pydantic-settings. Secrets only through the `Secrets` adapter, never in code: locally it reads environment variables, in AWS it reads Secrets Manager or SSM by name. `.env` is never committed; `.env.example` is.
+- Every interface has contract tests that the local implementation passes; the AWS implementation will pass the same tests in phase 1.5.
 
-## Dev-вхід
+## Dev sign-in
 
-- Видає токени з тими самими полями, що й Cognito: `sub`, `email`, `cognito:groups`.
-- Працює **лише** за `APP_ENV=local`. Інакше endpoint не реєструється взагалі.
-- Є тест, що за `APP_ENV=aws` dev-вхід недоступний.
+- Issues tokens with the same claims as Cognito: `sub`, `email`, `cognito:groups`.
+- Works **only** with `APP_ENV=local`. Otherwise the endpoint isn't registered at all.
+- A test checks that dev sign-in is unavailable with `APP_ENV=aws`.
 
 ## AWS
 
-До етапу 1.5 AWS-реалізації — порожні заготовки. Нічого не створюй і не викликай в AWS.
+Until phase 1.5 the AWS implementations are empty stubs. Don't create or call anything in AWS.

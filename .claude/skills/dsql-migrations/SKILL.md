@@ -3,34 +3,34 @@ name: dsql-migrations
 description: Rules for database models, queries and Alembic migrations that must stay compatible with Amazon Aurora DSQL. Use whenever you add or change tables, columns, indexes, migrations or transactional code.
 ---
 
-# Сумісність з Aurora DSQL
+# Aurora DSQL compatibility
 
-Локально ми працюємо з Postgres, а в AWS — з Aurora DSQL (ADR-03). Пишемо так, щоб той самий код працював в обох.
+Locally we run Postgres; in AWS we run Aurora DSQL (ADR-03). Write code so the same code works in both.
 
-## Схема
+## Schema
 
-- Первинні ключі — `UUID`, генеруються в застосунку (`uuid.uuid4()`), не `SERIAL` і не послідовності.
-- **Без зовнішніх ключів** (`FOREIGN KEY`). Зв'язок — це просто колонка `*_id UUID`. Існування пов'язаного запису перевіряє шар репозиторіїв.
-- Без тригерів, розширень (`CREATE EXTENSION`), тимчасових таблиць.
-- Час — `TIMESTAMPTZ` в UTC.
-- Індекси створюються окремою міграцією.
+- Primary keys are `UUID`, generated in the app (`uuid.uuid4()`), not `SERIAL` and not sequences.
+- **No foreign keys** (`FOREIGN KEY`). A relationship is just a `*_id UUID` column. The repository layer checks that the related record exists.
+- No triggers, no extensions (`CREATE EXTENSION`), no temporary tables.
+- Time as `TIMESTAMPTZ` in UTC.
+- Indexes are created in a separate migration.
 
-## Міграції Alembic
+## Alembic migrations
 
-- **Одна DDL-операція на міграцію** (одна `create_table`, один `add_column`, один `create_index`).
-- DDL і зміна даних — у різних міграціях.
-- Кожна міграція має робочий `downgrade`.
-- Назва файлу описує дію: `create_items_table`, `add_currency_to_items`.
+- **One DDL statement per migration** (one `create_table`, one `add_column`, one `create_index`).
+- DDL and data changes go into separate migrations.
+- Every migration has a working `downgrade`.
+- The file name describes the action: `create_items_table`, `add_currency_to_items`.
 
-## Транзакції
+## Transactions
 
-- DSQL використовує оптимістичну конкурентність: при конфлікті транзакція падає, і її треба повторити.
-- Записи, які можуть конфліктувати (бронювання, внески, прийняття запрошень), обгортаємо в helper з повтором: до 3 спроб з невеликою паузою.
-- Для бронювання є тест: два одночасні запити — бронь отримує лише один, другий отримує зрозумілу помилку.
+- DSQL uses optimistic concurrency: on a conflict the transaction fails and must be retried.
+- Writes that can conflict (reservations, pledges, accepting invitations) go through a retry helper: up to 3 attempts with a short pause.
+- Reservations have a test: of two concurrent requests, only one gets the reservation and the other gets a clear error.
 
-## Перед комітом
+## Before committing
 
-- [ ] Немає `ForeignKey(...)` у моделях SQLAlchemy.
-- [ ] Нові ключі — UUID.
-- [ ] Одна DDL на міграцію, є `downgrade`.
-- [ ] Перевірка зв'язків — у репозиторії, з тестом на неіснуючий ID.
+- [ ] No `ForeignKey(...)` in SQLAlchemy models.
+- [ ] New keys are UUIDs.
+- [ ] One DDL statement per migration, with a `downgrade`.
+- [ ] Relationship checks live in the repository, with a test for a non-existent ID.
