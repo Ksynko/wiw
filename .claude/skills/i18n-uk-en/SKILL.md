@@ -3,28 +3,28 @@ name: i18n-uk-en
 description: Ukrainian and English translations in WIW - i18next keys, Ukrainian plural forms, date and price formatting, email templates; Ukrainian is the default and fallback. Use whenever you add or change user-facing text, emails, dates, numbers or prices.
 ---
 
-# Переклади: українська й англійська (ADR-13)
+# Translations: Ukrainian and English (ADR-13)
 
-- Українська — мова за замовчуванням і резервна. Англійська — друга.
-- Кожен рядок інтерфейсу й кожен лист існує обома мовами. Захардкоджений текст у компонентах — помилка.
+- Ukrainian is the default and fallback language. English is the second one.
+- Every UI string and every email exists in both languages. Hard-coded text in components is a bug.
 
-## Фронтенд (i18next)
+## Frontend (i18next)
 
-- Файли `frontend/src/locales/uk.json` і `en.json` з однаковими ключами. CI перевіряє, що ключі збігаються.
-- Ключі за змістом, не за текстом: `gift.reserve.button`, не `ia_podaruiu_tse`.
-- Українська має чотири форми множини: `one`, `few`, `many`, `other` (1 подарунок, 2 подарунки, 5 подарунків, 1,5 подарунка). Англійська — `one`, `other`.
-- Дати, числа й ціни — через `Intl` з локаллю `uk-UA` або `en-GB`. Ціну форматуємо у валюті подарунка: `1 299 ₴`.
+- `frontend/src/locales/uk.json` and `en.json` have the same keys. CI checks that the keys match.
+- Keys describe meaning, not text: `gift.reserve.button`, not `ia_podaruiu_tse`.
+- Ukrainian has four plural forms: `one`, `few`, `many`, `other` (1 подарунок, 2 подарунки, 5 подарунків, 1,5 подарунка). English has `one` and `other`.
+- Dates, numbers and prices through `Intl` with the `uk-UA` or `en-GB` locale. Prices are formatted in the gift's currency: `1 299 ₴`.
 
-## Бекенд
+## Backend
 
-- Категорії, статуси й цінові категорії зберігаються як коди (`electronics`, `wanted`, `small`), а перекладаються в інтерфейсі.
-- API повертає коди помилок, а не готовий текст.
-- Листи — шаблони Jinja2 для кожної мови, форматування через Babel. Мова листа — `users.locale` отримувача, для гостя — `guest_locale`.
+- Categories, statuses and price tiers are stored as codes (`electronics`, `wanted`, `small`) and translated in the UI.
+- The API returns error codes, not ready-made text.
+- Emails are Jinja2 templates for each language, formatted with Babel. The email language is the recipient's `users.locale`; for a guest, `guest_locale`.
 
-## Не перекладаємо
+## Not translated
 
-Контент користувача: назви подарунків, нотатки, назви колекцій.
+User content: gift titles, notes, collection names.
 
-## Стиль української
+## Ukrainian style
 
-Природна мова, без кальок: «Забронювати», а не «Зробити бронювання». Звертання на «ви».
+Natural Ukrainian, no calques: «Забронювати», not «Зробити бронювання». Address the user formally («ви»).
