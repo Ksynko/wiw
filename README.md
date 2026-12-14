@@ -12,9 +12,10 @@ Pet project. Documentation is in Ukrainian.
 | `frontend/` | React + Vite app and admin panel |
 | `infra/` | AWS CDK stacks (deployed from phase 1.5) |
 | `docs/` | Spec, architecture, roadmap, AI harness — the source of truth |
-| `.claude/` | Claude Code configuration: subagents and skills |
+| `.claude/` | Claude Code configuration: subagents, skills, hooks |
+| `scripts/` | Helper scripts, e.g. `gh-wiw` for opening PRs as Ksynko |
 
-Start with [`docs/README.md`](docs/README.md). For AI agents working in this repo: [`CLAUDE.md`](CLAUDE.md).
+Start with [`docs/README.md`](docs/README.md). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md). For AI agents working in this repo: [`CLAUDE.md`](CLAUDE.md).
 
 ## Status
 

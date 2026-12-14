@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run GitHub CLI as the Ksynko account, for the Ksynko/wiw repository only.
+# The token comes from the macOS Keychain (service "wiw-gh-token", account "Ksynko").
+# Only read and PR-authoring commands are allowed: agents never merge or approve.
+set -euo pipefail
+
+allowed="pr create|pr view|pr list|pr edit|pr comment|pr checks|pr diff|pr status|repo view"
+cmd="${1:-} ${2:-}"
+if ! [[ "$cmd" =~ ^($allowed)$ ]]; then
+  echo "gh-wiw: '$cmd' is not allowed. Allowed: ${allowed//|/, }. Only the owner merges or approves PRs." >&2
+  exit 2
+fi
+
+if ! token="$(security find-generic-password -s wiw-gh-token -a Ksynko -w 2>/dev/null)"; then
+  echo "gh-wiw: no token in the Keychain (service wiw-gh-token, account Ksynko). See docs/HARNESS.md, section on opening PRs." >&2
+  exit 1
+fi
+
+GH_TOKEN="$token" GH_REPO="Ksynko/wiw" exec gh "$@"

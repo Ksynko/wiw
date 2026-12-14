@@ -16,7 +16,10 @@ Orchestrator (main Claude Code session)
         │
         ▼
 builder (subagent, branch task/<id>-<slug> from origin/main)
-  tests from Done-when → code → local checks → report
+  1. step-by-step plan (shown to the owner first if it
+     touches the "ask first" list)
+  2. each step: failing test → code → simplify → commit
+  3. local checks → CHANGELOG entry → report
         │
         ▼
 Local checks: ruff · mypy · pytest · ESLint · Vitest · uk/en keys
@@ -26,7 +29,12 @@ reviewer (subagent, fresh context, read-only)
   APPROVE  or  CHANGES_REQUESTED (max 3 rounds)
         │
         ▼
-Orchestrator: checks Done-when, ticks ROADMAP.md, pushes, opens PR
+Orchestrator: re-runs all checks, checks Done-when,
+  CHANGELOG.md entry, ticks ROADMAP.md, pushes
+        │
+        ▼
+scripts/gh-wiw pr create: summary, what was done,
+  checks with ✅/❌, reviewer verdict + quick summary
         │
         ▼
 Owner: reviews every PR and merges it herself
@@ -38,12 +46,22 @@ Owner: reviews every PR and merges it herself
 | Роль | Коли | Знання (скіли) | Інструменти й права | Статус |
 |---|---|---|---|---|
 | **Оркестратор** | Завжди: головна сесія Claude Code | CLAUDE.md, ROADMAP.md, SPEC.md, ADR, список «спершу питати» | Читає репозиторій, запускає субагентів, git і gh, спілкується з власником. Сам код функцій не пише. | Активна |
-| **builder (будівельник)** | Кожна задача з кодом | dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
-| **reviewer (рецензент)** | Після кожної задачі builder, до PR | permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі | Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код. | Активна |
+| **builder (будівельник)** | Кожна задача з кодом | Стек: Python 3.12, FastAPI, SQLAlchemy, Alembic, pytest; React, TypeScript, Vite, TanStack Query, i18next, Vitest, Playwright. Скіли: code-architecture, dsql-migrations, permissions-and-privacy, adapters-local-aws, i18n-uk-en | Read, Edit, Write, Bash, Grep, Glob у гілці задачі. Без розгортань; infra/ лише для інфраструктурних задач. | Активна |
+| **reviewer (рецензент)** | Після кожної задачі builder, до PR | code-architecture, permissions-and-privacy, dsql-migrations, i18n-uk-en, «Готово, коли» задачі | Лише читання: Read, Grep, Glob, Bash для git diff і тестів. Ніколи не редагує код. | Активна |
 | **e2e (наскрізні тести)** | З етапу 1, після функцій з екранами | e2e-flows: сценарії для кожної ролі зі SPEC.md | Браузер через Playwright, Mailpit, dev-вхід за кожну роль. | Заплановано |
 | **designer (дизайнер)** | На запит, для екранів і візуальних змін | Дизайн-токени, доступність, тексти інтерфейсу українською | Скріншоти й зір моделі; пропонує зміни, власник їх затверджує. | Заплановано |
 | **devops** | З етапу 1.5 | AWS CDK на Python, Cognito, DSQL, SES, GitHub Actions з OIDC; release-checklist | cdk synth і cdk diff, AWS CLI лише на читання, PR в infra/. Розгортає пайплайн; prod — лише після підтвердження власника. | Заплановано |
 | **monitor (моніторинг)** | Після запуску, раз на день | incident-runbook, метрики продукту, витрати | AWS лише на читання (CloudWatch, витрати), створює issues, надсилає щоденний звіт. | Заплановано |
+
+## Як агенти відкривають PR
+
+Агенти пушать через SSH від імені Ksynko і відкривають PR через scripts/gh-wiw. Скрипт дозволяє лише команди для створення PR, але справжня гарантія — сам токен: він може створювати PR і не має права їх зливати (для злиття потрібен Contents: write), плюс правило для main на GitHub. Також агентам заборонено читати токен з Keychain напряму. Одноразове налаштування власницею:
+
+1. Увійшовши в GitHub як Ksynko: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Name: wiw-agents. Expiration: 90 днів. Repository access: Only select repositories → Ksynko/wiw.
+3. Repository permissions: Pull requests → Read and write; Contents → Read-only. Більше нічого.
+4. У терміналі: security add-generic-password -a Ksynko -s wiw-gh-token -w — і вставити токен, коли попросить. Він зберігається в Keychain macOS, не в репозиторії.
+5. Перевірка: scripts/gh-wiw pr list. Оновлювати токен кожні 90 днів; GitHub нагадає листом.
 
 ## Завжди спершу питати власника
 
@@ -63,6 +81,7 @@ Owner: reviews every PR and merges it herself
 
 | Скіл | Що всередині | Статус |
 |---|---|---|
+| `code-architecture` | Шари бекенду й фронтенду, ООП там, де доречно, спершу тести, коментарі й docstring, перевикористання й спрощення коду, секрети лише в змінних середовища | Створено |
 | `dsql-migrations` | Правила Aurora DSQL: ключі UUID, без зовнішніх ключів, одна DDL на міграцію, повтори при конфліктах | Створено |
 | `permissions-and-privacy` | Ролі, хто що бачить, правило сюрпризу, правила адреси, матриця тестів | Створено |
 | `adapters-local-aws` | Інтерфейси адаптерів, APP_ENV, локальні сервіси й порти, захист dev-входу | Створено |
@@ -75,7 +94,11 @@ Owner: reviews every PR and merges it herself
 
 - Джерело правди — репозиторій: задачі, критерії й рішення лежать у docs/; агенти беруть звідти бриф і туди ж пишуть результат.
 - Кожна задача агента йде через PR: одна задача з roadmap → одна гілка → один PR; підзадачі — це коміти. Це стосується будь-якої зміни, зокрема документації, roadmap і конфігурації агентів. Кожен PR переглядає й зливає сама власниця. Забезпечено чотирма способами: CLAUDE.md, хук, що блокує commit, push і merge у main, заборонені команди злиття в .claude/settings.json і правило (ruleset) для main на GitHub.
-- Спочатку перевірка, потім код: «Готово, коли» спершу стає тестами.
+- Спершу план, потім тести, потім код: кожна задача починається з плану крок за кроком; на кожному кроці з кодом тест, що падає, з’являється раніше за код; зміни без коду потребують плану, але не тесту. План іде в PR.
+- Короткі inline-коментарі лише де треба; короткий docstring з параметрами в кожного класу, методу й функції, крім тестових функцій з описовою назвою.
+- Кожен PR відкриває агент, і PR пояснює себе сам, англійською: підсумок простими словами, що зроблено, кожна перевірка з реальним результатом, вердикт рецензента з коротким підсумком.
+- Результати перевірок у PR — лише те, що оркестратор сам запустив на фінальному стані гілки; що не запускалось, позначено як не запущене.
+- Кожен PR додає один зрозумілий рядок англійською в CHANGELOG.md.
 - Хто писав код, той його не затверджує: рецензент працює з чистим контекстом.
 - Мінімальні права: кожна роль має лише потрібні їй інструменти.
 - Бюджети й умови зупинки: не більше 3 спроб або 3 раундів рецензії, далі — питання власнику.
@@ -85,7 +108,7 @@ Owner: reviews every PR and merges it herself
 
 ## Як розвиватиметься harness
 
-1. Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, чотирма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви.
+1. Зараз (варіант A): Claude Code з CLAUDE.md, субагентами builder і reviewer, п’ятьма скілами й налаштуваннями безпеки. Задачі йдуть по одній; кожну сесію запускаєте ви.
 2. Етап 1: додати e2e-агента й дизайнера; спробувати паралельні задачі в окремих git worktree.
 3. Етап 1.5: додати devops; хуки автоматично запускають перевірки; CI стає умовою злиття.
 4. Після запуску: монітор працює щодня за розкладом.
@@ -101,5 +124,7 @@ Owner: reviews every PR and merges it herself
 | `.claude/skills/*/SKILL.md` | Скіли, що підвантажуються за потреби |
 | `.claude/settings.json` | Налаштування безпеки: заборонені команди (зокрема злиття PR) і файли із секретами |
 | `.claude/hooks/guard-main.sh` | Хук, що блокує commit, push і merge у main та будь-який push у main |
-| `.github/pull_request_template.md` | Шаблон PR: задача, «Готово, коли», як перевірено, вердикт рецензента, що потребує рішення власниці |
+| `.github/pull_request_template.md` | Шаблон PR: підсумок, що зроблено, перевірки з результатами, вердикт і короткий підсумок рецензента, «Готово, коли», журнал змін, рішення власниці |
+| `CHANGELOG.md` | Журнал змін англійською; кожен PR додає запис у розділ «Unreleased» |
+| `scripts/gh-wiw` | Запускає gh від імені Ksynko лише для цього репозиторію, з токеном із Keychain; може відкривати PR, але ніколи не зливає й не схвалює |
 | `docs/HARNESS.md` | Цей опис |
