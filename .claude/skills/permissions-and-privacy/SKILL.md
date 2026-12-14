@@ -3,32 +3,33 @@ name: permissions-and-privacy
 description: Who can see what in WIW - roles, circles, collection visibility, the surprise rule for reservations, delivery address rules, and the required test matrix. Use for any endpoint, schema, query or screen that exposes wishlists, gifts, reservations, pledges or profile data.
 ---
 
-# Права доступу й приватність
+# Permissions and privacy
 
-Повна таблиця — у `docs/SPEC.md`, розділ «Хто що бачить». Тут — правила, які треба тримати в коді.
+The full table is in `docs/SPEC.md`, section «Хто що бачить» ("who sees what"). These are the rules to hold in code.
 
-## Ролі
+## Roles
 
-- **Власник** — створює колекції й подарунки.
-- **Учасник кола** — користувач, з'єднаний із власником, якого власник додав до одного зі своїх кіл (Родина, Друзі, Колеги).
-- **Гість** — будь-хто з секретним посиланням на колекцію, без акаунта.
+- **List owner** — creates collections and gifts.
+- **Circle member** — a user connected to the list owner, whom the list owner added to one of their circles (Family, Friends, Colleagues).
+- **Guest** — anyone with a collection's secret link, no account.
 
-## Правила
+## Rules
 
-1. **Колекцію бачать** власник; учасники кіл, для яких її відкрито (`collection_audiences`); гості — лише якщо ввімкнено посилання, і лише цю колекцію.
-2. **Правило сюрпризу:** власник ніколи не отримує даних про бронювання й внески. Для власника — окрема Pydantic-схема без цих полів. Не «приховуємо на фронтенді», а не віддаємо взагалі.
-3. **Імена** в бронюваннях і внесках бачать лише люди з того ж кола, через яке зроблено дію (`via_circle_id`). Решта бачить «Заброньовано».
-4. **Адреса доставки:** бачать кола з `address_circles` (за замовчуванням Родина). Гостям — лише листом після бронювання, якщо `address_to_guests`. Публічні endpoint адресу не повертають ніколи.
-5. **Профіль:** день народження бачать усі кола; інші поля — кола з `profile_circles`.
-6. **Кола приватні:** людина не дізнається, в якому вона колі і хто ще в ньому.
-7. **Отримані подарунки** зникають зі спільних переглядів.
+1. **A collection is visible to** the list owner; members of the circles it is shared with (`collection_audiences`); guests only if the link is on, and only that collection.
+2. **The surprise rule:** the list owner never receives data about reservations or pledges. The list owner gets a separate Pydantic schema without those fields. We don't "hide it on the frontend"; we never send it.
+3. **Names** on reservations and pledges are visible only to people in the same circle the action came through (`via_circle_id`). Everyone else sees "Reserved" («Заброньовано»).
+4. **Delivery address:** visible to the circles in `address_circles` (Family by default). Guests get it only by email after reserving, if `address_to_guests`. Public endpoints never return the address.
+5. **Profile:** the birthday is visible to all circles; other fields to the circles in `profile_circles`.
+6. **Circles are private:** a person never learns which circle they are in or who else is in it.
+7. **Received gifts** disappear from shared views.
 
-## Як писати код
+## How to write the code
 
-- Усі перевірки — у `services/permissions.py`. Роутер лише викликає їх.
-- Функції повертають вже відфільтровані дані для конкретного глядача (`viewer`), а не «все, а далі розберемось».
-- Будь-яка зміна цих правил — лише після підтвердження власника.
+- **Only `services/permissions.py` decides what is allowed.** Services call it; a router calls a service and decides nothing itself.
+- **Filter in SQL, but with parameters from permissions.** Permissions works out what the viewer may see (for example, `viewer_circle_ids`, whether the link is on) and passes it as parameters to the repository. The repository only runs the query with those parameters and doesn't know why they are what they are. Never select "everything" to filter it in Python.
+- **The service picks the response schema for the role:** it returns a role-specific schema (DTO). A router can't accidentally send reservation fields to the list owner.
+- Any change to these rules only after the owner's approval.
 
-## Тести
+## Tests
 
-Для кожного нового endpoint — матриця «роль × сценарій»: власник, учасник потрібного кола, учасник іншого кола, гість з посиланням, гість без посилання, анонім. Окремий тест: відповідь для власника не містить жодного ключа про бронювання.
+Every new endpoint gets a "role × scenario" matrix: list owner, member of the right circle, member of another circle, guest with the link, guest without the link, anonymous. A separate test checks that the list owner's response contains no reservation-related key at all.

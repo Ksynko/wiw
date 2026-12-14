@@ -21,7 +21,11 @@
       "Bash(gh pr review *)",
       "Bash(gh api *merge*)",
       "Bash(gh api *protection*)",
-      "Bash(gh api *rulesets*)"
+      "Bash(gh api *rulesets*)",
+      "Bash(security find-generic-password *)",
+      "Bash(security dump-keychain *)",
+      "Bash(gh auth token *)",
+      "Bash(gh auth token)"
     ]
   },
   "hooks": {

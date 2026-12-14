@@ -1,29 +1,50 @@
-## Задача
+## Summary
 
-<!-- Номер і назва з docs/ROADMAP.md, наприклад: 0.2 Docker Compose -->
+<!-- 2–4 plain sentences: what changed and why. Technical details go under "What was done". -->
 
-## Що зроблено
+## Task
 
-<!-- 2–5 пунктів простими словами -->
+<!-- Roadmap task id and name from docs/ROADMAP.md, translated into English, e.g. "0.3 FastAPI skeleton". For changes outside the roadmap: "chore" or "docs" and the reason. -->
 
-## Готово, коли
+## What was done
 
-<!-- Скопіюй «Готово, коли» з ROADMAP.md і відміть виконане -->
+-
+
+## Plan
+
+<!-- Steps from .git/TASK_PLAN.md: for each, the tests written first, and ✅. Explain any deviation from the plan. -->
+1.
+
+## Checks
+
+<!-- Only what the orchestrator ran itself on the final state of the branch. If something was not run, say so and why. -->
+
+| Check | Command | Result |
+|---|---|---|
+|  |  | ✅ passed / ❌ failed / ⏭ not run — why |
+
+## Review
+
+**Verdict:** <!-- APPROVE after N rounds -->
+
+**Reviewer's summary:** <!-- the reviewer's "Quick summary for the PR", 2–3 sentences -->
+
+**Left open (non-blocking):** <!-- findings that were not fixed, translated into English, or "none" -->
+
+## Done when
+
+<!-- "Done when" from ROADMAP.md, translated into English; tick what is done -->
 - [ ]
 
-## Як перевірено
+## Changelog
 
-<!-- Які команди запускались і з яким результатом; що перевірено вручну -->
+- [ ] Entry added to `CHANGELOG.md`
 
-## Рецензія
+## Needs the owner's decision
 
-<!-- Вердикт рецензента (APPROVE після N раундів) і що змінилось після зауважень -->
-
-## Потребує рішення власника
-
-<!-- Познач, якщо PR зачіпає щось зі списку «спершу питати» в CLAUDE.md. Якщо нічого — напиши «нічого». -->
-- [ ] права доступу чи приватність
-- [ ] нова залежність для роботи застосунку
-- [ ] візуальний дизайн
-- [ ] гроші або хмарні ресурси
-- [ ] відхилення від SPEC.md чи ADR
+<!-- Tick anything from the "ask first" list in CLAUDE.md. If nothing, write "nothing". -->
+- [ ] permissions or privacy
+- [ ] new runtime dependency
+- [ ] visual design
+- [ ] money or cloud resources
+- [ ] deviation from SPEC.md or an ADR
