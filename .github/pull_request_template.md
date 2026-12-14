@@ -1,50 +1,50 @@
-## Підсумок
+## Summary
 
-<!-- 2–4 речення простими словами: що змінилось і навіщо. Без технічних деталей — їх видно в «Що зроблено». -->
+<!-- 2–4 plain sentences: what changed and why. Technical details go under "What was done". -->
 
-## Задача
+## Task
 
-<!-- Номер і назва з docs/ROADMAP.md, наприклад «0.2 Docker Compose». Для змін поза roadmap — «chore» або «docs» і причина. -->
+<!-- Roadmap task id and name from docs/ROADMAP.md, e.g. "0.2 Docker Compose". For changes outside the roadmap: "chore" or "docs" and the reason. -->
 
-## Що зроблено
+## What was done
 
 -
 
-## План
+## Plan
 
-<!-- Кроки з .git/TASK_PLAN.md: для кожного — тести, які писались спершу, і ✅. Відхилення від плану — з поясненням. -->
+<!-- Steps from .git/TASK_PLAN.md: for each, the tests written first, and ✅. Explain any deviation from the plan. -->
 1.
 
-## Перевірки
+## Checks
 
-<!-- Лише те, що оркестратор сам запустив на фінальному стані гілки. Не запускалось — так і пиши й поясни чому. -->
+<!-- Only what the orchestrator ran itself on the final state of the branch. If something was not run, say so and why. -->
 
-| Перевірка | Команда | Результат |
+| Check | Command | Result |
 |---|---|---|
-|  |  | ✅ пройшла / ❌ не пройшла / ⏭ не запускалась — чому |
+|  |  | ✅ passed / ❌ failed / ⏭ not run — why |
 
-## Рецензія
+## Review
 
-**Вердикт:** <!-- APPROVE після N раундів -->
+**Verdict:** <!-- APPROVE after N rounds -->
 
-**Коротко від рецензента:** <!-- «Короткий підсумок для PR» з відповіді reviewer, 2–3 речення -->
+**Reviewer's summary:** <!-- the reviewer's "Quick summary for the PR", 2–3 sentences -->
 
-**Лишилось (не блокує):** <!-- зауваження рівня «варто виправити» чи «дрібниця», які не виправлялись; або «нічого» -->
+**Left open (non-blocking):** <!-- findings that were not fixed, or "none" -->
 
-## Готово, коли
+## Done when
 
-<!-- Скопіюй «Готово, коли» з ROADMAP.md і відміть виконане -->
+<!-- Copy "Done when" from ROADMAP.md and tick what is done -->
 - [ ]
 
-## Журнал змін
+## Changelog
 
-- [ ] Запис додано в `CHANGELOG.md`
+- [ ] Entry added to `CHANGELOG.md`
 
-## Потребує рішення власниці
+## Needs the owner's decision
 
-<!-- Познач, якщо PR зачіпає щось зі списку «спершу питати» в CLAUDE.md. Якщо нічого — напиши «нічого». -->
-- [ ] права доступу чи приватність
-- [ ] нова залежність для роботи застосунку
-- [ ] візуальний дизайн
-- [ ] гроші або хмарні ресурси
-- [ ] відхилення від SPEC.md чи ADR
+<!-- Tick anything from the "ask first" list in CLAUDE.md. If nothing, write "nothing". -->
+- [ ] permissions or privacy
+- [ ] new runtime dependency
+- [ ] visual design
+- [ ] money or cloud resources
+- [ ] deviation from SPEC.md or an ADR

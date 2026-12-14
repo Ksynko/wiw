@@ -1,20 +1,24 @@
-# Журнал змін
+# Changelog
 
-Усі помітні зміни проєкту What I Want (WIW). Формат — [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
+All notable changes to What I Want (WIW). The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Записи додає агент у кожному PR, у розділ «Не випущено»: одним рядком, простими словами, з номером задачі й PR. Під час релізу розділ отримує номер версії й дату.
+Each PR adds an entry under "Unreleased": one line in plain English with the task id and PR number. On release, the section gets a version number and a date.
 
-Розділи: **Додано** — нове; **Змінено** — зміна наявного; **Виправлено** — помилки; **Видалено**; **Безпека**.
+Sections: **Added** for new things; **Changed** for changes to existing behaviour; **Fixed** for bug fixes; **Removed**; **Security**.
 
-## [Не випущено]
+## [Unreleased]
 
-### Додано
+### Added
 
-- Порядок роботи агента над задачею: спершу план крок за кроком, на кожному кроці спершу тести, потім код; план потрапляє в опис PR. (chore, #3)
-- Правила коду для агентів: технології, з якими працює `builder`, код шарами (роутери → сервіси → репозиторії), ООП там, де воно спрощує, перевикористання й спрощення наявного коду, короткі коментарі лише де треба, docstring з параметрами в кожного класу й методу, секрети лише через змінні середовища (ADR-17, скіл `code-architecture`). (chore, #3)
-- Журнал змін `CHANGELOG.md`; агенти самі відкривають PR з підсумком, результатами перевірок і коротким висновком рецензента. (chore, #2)
-- Скрипт `scripts/gh-wiw`: агенти відкривають PR від імені Ksynko без права їх зливати. (chore, #2)
-- Правило «кожна задача через PR»: хук `guard-main.sh`, шаблон PR, заборона злиття для агентів. (0.1, #1)
-- Конфігурація Claude Code: `CLAUDE.md`, субагенти `builder` і `reviewer`, чотири скіли, налаштування безпеки. (0.1, #1)
-- Документація проєкту в `docs/`: специфікація, архітектура, roadmap, AI-harness, відкриті питання. (0.1, #1)
-- Структура репозиторію: `backend/`, `frontend/`, `infra/`, `.gitignore`, кореневий README. (0.1, #1)
+- Agents plan each task step by step and write tests before code; the plan goes into the PR description. (chore, #3)
+- Code rules for agents: the builder's tech stack, layered code (routers → services → repositories), OOP where it helps, reusing and simplifying existing code, short comments only where needed, docstrings with parameters on every class and method, secrets only in environment variables (ADR-17, `code-architecture` skill). (chore, #3)
+- `CHANGELOG.md`; agents open PRs themselves with a summary, check results and a short reviewer summary. (chore, #2)
+- `scripts/gh-wiw`: agents open PRs as Ksynko without the right to merge them. (chore, #2)
+- "Every task goes through a PR" rule: `guard-main.sh` hook, PR template, merging blocked for agents. (0.1, #1)
+- Claude Code setup: `CLAUDE.md`, `builder` and `reviewer` subagents, four skills, safety settings. (0.1, #1)
+- Project docs in `docs/`: spec, architecture, roadmap, AI harness, open questions. (0.1, #1)
+- Repository structure: `backend/`, `frontend/`, `infra/`, `.gitignore`, root README. (0.1, #1)
+
+### Changed
+
+- PR titles, PR descriptions and this changelog are now written in English. (chore, #3)
